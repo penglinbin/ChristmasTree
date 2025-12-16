@@ -485,7 +485,7 @@ const Experience = ({ sceneState, rotationSpeed, focusedPhoto, onFocusPhoto }: {
 
 // --- Gesture Controller ---
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const GestureController = ({ onGesture, onMove, onStatus, debugMode, onFocusPhoto, focusedPhoto }: any) => {
+const GestureController = ({ onGesture, onMove, onStatus, debugMode, onFocusPhoto, focusedPhoto, focusedPolaroidIndex, setFocusedPolaroidIndex }: any) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -549,9 +549,10 @@ const GestureController = ({ onGesture, onMove, onStatus, debugMode, onFocusPhot
                    if (focusedPhoto !== null) onFocusPhoto(null); // 取消聚焦状态
                  }
                  if (name === "Victory" && focusedPhoto === null) {
-                   // 聚焦随机一张图片
-                   const randomIndex = Math.floor(Math.random() * CONFIG.counts.ornaments);
-                   onFocusPhoto(randomIndex);
+                   // 聚焦按顺序排列的照片
+                   const nextIndex = (focusedPolaroidIndex + 1) % CONFIG.counts.ornaments;
+                   setFocusedPolaroidIndex(nextIndex);
+                   onFocusPhoto(nextIndex);
                  }
                  if (debugMode) onStatus(`DETECTED: ${name}`);
               }
@@ -586,6 +587,7 @@ export default function GrandTreeApp() {
   const [aiStatus, setAiStatus] = useState("INITIALIZING...");
   const [debugMode, setDebugMode] = useState(false);
   const [focusedPhoto, setFocusedPhoto] = useState<number | null>(null);
+  const [focusedPolaroidIndex, setFocusedPolaroidIndex] = useState<number>(-1);
 
   return (
     <div style={{ width: '100vw', height: '100vh', backgroundColor: '#000', position: 'relative', overflow: 'hidden' }}>
@@ -601,6 +603,8 @@ export default function GrandTreeApp() {
         debugMode={debugMode} 
         onFocusPhoto={setFocusedPhoto} 
         focusedPhoto={focusedPhoto}
+        focusedPolaroidIndex={focusedPolaroidIndex}
+        setFocusedPolaroidIndex={setFocusedPolaroidIndex}
       />
 
       {/* UI - Stats */}
